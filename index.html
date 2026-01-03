@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday TASNIM!!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #2b0f45, #0b0217);
+      color: white;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .caveat { font-family: 'Caveat', cursive; }
+    .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); }
+    .glass-strong { background: rgba(255,255,255,0.12); backdrop-filter: blur(20px); }
+    .neon-border { box-shadow: 0 0 25px rgba(168,85,247,.4); }
+    .gradient-text { background: linear-gradient(90deg, #c084fc, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .particle {
+      position: absolute; width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(192,132,252,.6);
+      animation: float 8s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes float {
+      0% { transform: translate(0,0); opacity: .6; }
+      50% { transform: translate(var(--tx), var(--ty)); opacity: 1; }
+      100% { transform: translate(0,0); opacity: .6; }
+    }
+
+    .confetti {
+      position: fixed; top: -20px; width: 10px; height: 10px; border-radius: 2px;
+      opacity: 0.9; animation: confetti-fall 6s ease-out forwards; z-index: 999;
+    }
+    @keyframes confetti-fall {
+      0% { transform: translate(0,0) rotate(0deg); opacity:1; }
+      100% { transform: translate(var(--x), 110vh) rotate(720deg); opacity:0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+
+  <script>
+    const IMAGES = {
+      lock: "https://i.pinimg.com/736x/d4/3b/d8/d43bd87d1d098821fbc4f6ffb8c9bccf.jpg",
+      hero: "https://i.pinimg.com/736x/ae/1d/ef/ae1def1f18165a7f977ff2f9e8179142.jpg",
+      howWeMet: "https://i.pinimg.com/736x/35/cc/83/35cc830c82a36c977a320e55654c7b8b.jpg",
+      favoriteMemory: "https://i.pinimg.com/736x/e1/5a/8a/e15a8adb7e85508a16711e3b53ea09d1.jpg",
+      us: "https://i.pinimg.com/736x/be/f7/56/bef756289cb149328698f763e120545c.jpg",
+      gallery: [
+        "https://i.pinimg.com/736x/15/3c/20/153c20378e2e7cbd04174d5252799f56.jpg",
+        "https://i.pinimg.com/736x/a9/68/7d/a9687d8a41b8692886fe1f38614497ce.jpg",
+        "https://i.pinimg.com/736x/bf/ad/08/bfad083eede3ba82f1c96c6af696d968.jpg"
+      ]
+    };
+
+    const config = {
+      password: "iloveyou",
+      hint: "What do I always tell you?",
+      title: "HAPPY BIRTHDAY BABY",
+      subtitle: "You are truly everything to me",
+      message: "I made this just for you every color, every word, every detail has been thought of just for you.",
+      meet: "From the first moment we became friends at school, something felt so right and I kept falling more and more in love with you each day.",
+      memory: "This summer we had the best date ever unforgettable, unexpected and thats what made it so special.i would literally kill to relive those moments again",
+      letter: "I just want to thank you for being in my life and staying even after everything you changed me in so many ways and you really mean the world to me, and I’ll always love you endlessly.",
+      
+      spotifySrc: "https://open.spotify.com/intl-fr/track/3WxmlTZ85sCYFnuIXmUAEe?si=e50984dd7c8d4a29"
+    }; 
+
+    let unlocked = false;
+    let userInput = "";
+    let showError = false;
+    let galleryIndex = 0;
+
+    function ImageFrame(src, size = 200) {
+      return `
+        <div class="mx-auto flex items-center justify-center">
+          <div class="rounded-3xl overflow-hidden neon-border glass-strong" style="width:${size}px;height:${size}px;">
+            <img src="${src}" class="w-full h-full object-cover transition duration-700 hover:scale-110">
+          </div>
+        </div>
+      `;
+    }
+
+    function generateParticles() {
+      return Array.from({length:35}).map(()=>`
+        <div class="particle" style="
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          --tx:${(Math.random()-0.5)*200}px;
+          --ty:${(Math.random()-0.5)*200}px;"></div>
+      `).join("");
+    }
+
+    function triggerConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.setProperty("--x", (Math.random() - 0.5) * 300 + "px");
+        el.style.background = `hsl(${Math.random() * 360}, 100%, 75%)`;
+        el.style.animationDelay = Math.random() * 0.5 + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
+      }
+    }
+
+    window.unlock = function() {
+      if(userInput.toLowerCase().trim() === config.password){
+        unlocked = true;
+        render();
+        setTimeout(triggerConfetti, 300);
+      } else {
+        showError = true;
+        userInput = "";
+        render();
+      }
+    }
+
+    window.changeGallery = function(step) {
+        galleryIndex = (galleryIndex + step + IMAGES.gallery.length) % IMAGES.gallery.length;
+        render();
+    }
+
+    function render(){
+      const app = document.getElementById("app");
+
+      if(!unlocked){
+        app.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center relative p-4">
+            ${generateParticles()}
+            <div class="text-center space-y-6 z-10 w-full max-w-md">
+              ${ImageFrame(IMAGES.lock, 220)}
+              <h1 class="text-4xl md:text-5xl gradient-text font-bold uppercase">I have a surprise!</h1>
+              <p class="caveat text-2xl text-purple-300">${config.hint}</p>
+              <div class="flex flex-col gap-4 items-center">
+                <input type="password" placeholder="Enter password..."
+                  oninput="userInput=this.value;showError=false" 
+                  onkeydown="if(event.key==='Enter')unlock()"
+                  class="w-full px-6 py-3 rounded-xl glass text-center text-white outline-none border border-purple-500/30 focus:border-purple-500">
+                ${showError ? '<p class="text-pink-400 font-bold animate-bounce">NU UH ghalat!</p>' : ""}
+                <button onclick="unlock()" class="w-full px-6 py-3 glass rounded-xl neon-border hover:bg-purple-500/20 transition">Unlock</button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      app.innerHTML = `
+        <div class="relative pb-20">
+          ${generateParticles()}
+
+          <section class="min-h-screen flex flex-col items-center justify-center text-center gap-6 p-4">
+            ${ImageFrame(IMAGES.hero, 240)}
+            <h1 class="text-5xl md:text-6xl font-bold gradient-text">${config.title}</h1>
+            <p class="caveat text-3xl text-purple-300">${config.subtitle}</p>
+
+            <div class="mt-6 w-full max-w-[300px] neon-border rounded-xl overflow-hidden">
+              <iframe 
+                src="${config.spotifySrc}" 
+                width="100%" 
+                height="80" 
+                frameBorder="0" 
+                allowfullscreen="" 
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                loading="lazy">
+              </iframe>
+            </div>
+          </section>
+
+          <section class="py-12 px-6 max-w-3xl mx-auto text-center">
+            <div class="glass-strong p-10 rounded-3xl neon-border leading-relaxed">
+                ${config.message}
+            </div>
+          </section>
+
+          <section class="py-12 px-6 max-w-6xl mx-auto grid md:grid-cols-2 gap-10 text-center">
+            <div class="glass p-8 rounded-3xl">
+              ${ImageFrame(IMAGES.howWeMet, 150)}
+              <h3 class="mt-4 gradient-text text-2xl font-bold">How We Met</h3>
+              <p class="mt-2 text-purple-100">${config.meet}</p>
+            </div>
+            <div class="glass p-8 rounded-3xl">
+              ${ImageFrame(IMAGES.favoriteMemory, 150)}
+              <h3 class="mt-4 gradient-text text-2xl font-bold">Favorite Memory</h3>
+              <p class="mt-2 text-purple-100">${config.memory}</p>
+            </div>
+          </section>
+
+          <section class="py-12 text-center p-4">
+            <h2 class="text-4xl gradient-text mb-8 font-bold">US</h2>
+            <div class="flex justify-center items-center gap-4 md:gap-10">
+              <button onclick="changeGallery(-1)" class="text-3xl hover:scale-125 transition">⬅️</button>
+              ${ImageFrame(IMAGES.gallery[galleryIndex], 280)}
+              <button onclick="changeGallery(1)" class="text-3xl hover:scale-125 transition">➡️</button>
+            </div>
+          </section>
+
+          <section class="py-12 text-center max-w-3xl mx-auto px-6">
+            ${ImageFrame(IMAGES.us, 200)}
+            <div class="glass-strong p-10 rounded-3xl neon-border mt-8">
+              <p class="leading-relaxed">${config.letter}</p>
+              <p class="caveat text-4xl gradient-text mt-6">FOREVER AND ALWAYS 💜</p>
+            </div>
+          </section>
+
+          <footer class="py-12 text-center caveat text-2xl gradient-text">
+            Made by your MALAK hehe
+          </footer>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
